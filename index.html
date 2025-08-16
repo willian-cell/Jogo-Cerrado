@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore o Cerrado Brasileiro!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% { transform: translate3d(0,0,0); }
+            40%, 43% { transform: translate3d(0,-30px,0); }
+            70% { transform: translate3d(0,-15px,0); }
+            90% { transform: translate3d(0,-4px,0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes celebrate {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(5deg); }
+            50% { transform: scale(1.2) rotate(-5deg); }
+            75% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        
+        @keyframes tail-wag {
+            0% { transform: rotate(-20deg); }
+            100% { transform: rotate(20deg); }
+        }
+        
+        @keyframes cloud-move {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(100vw); }
+        }
+        
+        .bounce { animation: bounce 2s infinite; }
+        .pulse { animation: pulse 2s infinite; }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        .celebrate { animation: celebrate 0.6s ease-in-out; }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #10b981 0%, #059669 25%, #047857 50%, #065f46 75%, #064e3b 100%);
+        }
+        
+        .question-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .option-btn {
+            transition: all 0.3s ease;
+            background: linear-gradient(145deg, #f3f4f6 0%, #e5e7eb 100%);
+        }
+        
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .correct {
+            background: linear-gradient(145deg, #10b981 0%, #059669 100%) !important;
+            color: white !important;
+            transition: all 0.5s ease !important;
+        }
+        
+        .incorrect {
+            background: linear-gradient(145deg, #ef4444 0%, #dc2626 100%) !important;
+            color: white !important;
+            transition: all 0.5s ease !important;
+        }
+        
+        .selected {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* Grama */
+        .grass {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            background-color: #7CFC00;
+        }
+
+        /* Árvore */
+        .tree {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 200px;
+            background-color: #8B4513; /* Tronco marrom */
+        }
+
+        .tree-top {
+            position: absolute;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 150px;
+            background-color: #228B22; /* Folhas verdes */
+            border-radius: 100px;
+        }
+
+        /* Onça melhorada */
+        .jaguar {
+            position: absolute;
+            bottom: 100px;
+            left: 40%;
+            width: 120px;
+            height: 80px;
+            transition: left 0.2s linear;
+        }
+        
+        /* Cabeça */
+        .jaguar-head {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background-color: #FFD700;
+            border-radius: 50%;
+            top: 0;
+            left: 0;
+            z-index: 2;
+        }
+        
+        /* Corpo */
+        .jaguar-body {
+            position: absolute;
+            width: 80px;
+            height: 50px;
+            background-color: #FFD700;
+            border-radius: 40px;
+            top: 30px;
+            left: 40px;
+            z-index: 1;
+        }
+        
+        /* Orelhas */
+        .jaguar-ear {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #FFD700;
+            border-radius: 50%;
+            top: -5px;
+        }
+        .jaguar-ear.left { left: 5px; }
+        .jaguar-ear.right { left: 35px; }
+        
+        /* Olhos */
+        .jaguar-eye {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #000;
+            border-radius: 50%;
+            top: 25px;
+        }
+        .jaguar-eye.left { left: 15px; }
+        .jaguar-eye.right { left: 35px; }
+        
+        /* Focinho */
+        .jaguar-nose {
+            position: absolute;
+            width: 15px;
+            height: 10px;
+            background-color: #FF69B4;
+            border-radius: 50%;
+            top: 35px;
+            left: 22px;
+        }
+        
+        /* Rabo */
+        .jaguar-tail {
+            position: absolute;
+            width: 40px;
+            height: 10px;
+            background-color: #FFD700;
+            border-radius: 5px;
+            top: 50px;
+            left: 110px;
+            transform-origin: left center;
+            animation: tail-wag 1s infinite alternate;
+        }
+        
+        /* Pintas */
+        .jaguar-spot {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: #000;
+            border-radius: 50%;
+            z-index: 3;
+        }
+        
+        /* Animação do rabo */
+        @keyframes tail-wag {
+            0% { transform: rotate(-20deg); }
+            100% { transform: rotate(20deg); }
+        }
+
+        /* Nuvens */
+        .cloud {
+            position: absolute;
+            background-color: white;
+            border-radius: 50px;
+            animation: cloud-move 20s linear infinite;
+        }
+        @keyframes cloud-move {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(100vw); }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Elementos do cenário -->
+    <div class="grass"></div>
+    
+    <!-- Onça -->
+    <div class="jaguar-container">
+        <div class="jaguar">
+            <div class="jaguar-body"></div>
+            <div class="jaguar-head"></div>
+            <div class="jaguar-ear left"></div>
+            <div class="jaguar-ear right"></div>
+            <div class="jaguar-eye left"></div>
+            <div class="jaguar-eye right"></div>
+            <div class="jaguar-nose"></div>
+            <div class="jaguar-tail"></div>
+            <!-- Pintas -->
+            <div class="jaguar-spot" style="top: 40px; left: 70px;"></div>
+            <div class="jaguar-spot" style="top: 50px; left: 50px;"></div>
+            <div id="nariz" class="jaguar-spot" style="top: 32px; left: 20px; width: 10px; height: 10px;"></div>        
+            <div class="jaguar-spot" style="top: 60px; left: 80px;"></div>
+            <div class="jaguar-spot" style="top: 20px; left: 10px;"></div>
+            <div class="jaguar-spot" style="top: 20px; left: 30px;"></div>
+            <div class="jaguar-spot" style="top: 20px; left: 10px;"></div>
+            <div class="jaguar-spot" style="top: 20px; left: 30px;"></div>
+        
+        </div>
+    </div>
+
+    <!-- Tela de Boas-Vindas -->
+    <div id="welcomeScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="text-center max-w-4xl mx-auto">
+            <div class="bounce mb-8">
+                <h1 class="text-6xl md:text-8xl font-bold text-white mb-4 drop-shadow-lg">
+                    🌿 Explore o Cerrado Brasileiro! 🦜
+                </h1>
+            </div>
+            <div class="fade-in">
+                <p class="text-xl md:text-2xl text-green-100 mb-8 leading-relaxed">
+                    Descubra o incrível mundo da savana tropical do Brasil!
+                    Teste seus conhecimentos sobre as plantas, os animais e o meio ambiente do bioma Cerrado.
+                </p>
+                <div class="flex justify-center space-x-4 mb-8">
+                    <span class="text-4xl bounce" style="animation-delay: 0.1s;">🌳</span>
+                    <span class="text-4xl bounce" style="animation-delay: 0.2s;">🐆</span>
+                    <span class="text-4xl bounce" style="animation-delay: 0.3s;">🦋</span>
+                    <span class="text-4xl bounce" style="animation-delay: 0.4s;">🌺</span>
+                    <span class="text-4xl bounce" style="animation-delay: 0.5s;">🐍</span>
+                </div>
+                <button onclick="showRegistration()" class="pulse bg-yellow-400 hover:bg-yellow-300 text-green-800 font-bold py-4 px-8 rounded-full text-xl shadow-lg transform transition hover:scale-105">
+                    🎮 Inicie Sua Aventura!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Registro -->
+    <div id="registrationScreen" class="min-h-screen flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full fade-in">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-green-800 mb-2">🌟 Junte-se à Aventura!</h2>
+                <p class="text-green-600">Digite seu nome completo para começar a explorar</p>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="playerName" placeholder="Seu nome completo" 
+                       class="w-full p-4 border-2 border-green-300 rounded-xl text-lg focus:border-green-500 focus:outline-none">
+                <button onclick="startQuiz()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-xl text-lg transform transition hover:scale-105">
+                    🚀 Começar Quiz!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela do Quiz -->
+    <div id="quizScreen" class="min-h-screen p-4 hidden">
+        <div class="max-w-4xl mx-auto">
+            <!-- Barra de Progresso -->
+            <div class="bg-white rounded-full p-2 mb-6 shadow-lg">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-green-800 font-bold">Pergunta <span id="currentQ">1</span> de 20</span>
+                    <span class="text-green-800 font-bold">Pontuação: <span id="currentScore">0</span> pontos</span>
+                </div>
+                <div class="bg-green-200 rounded-full h-4">
+                    <div id="progressBar" class="bg-green-500 h-4 rounded-full transition-all duration-500" style="width: 5%"></div>
+                </div>
+            </div>
+
+            <!-- Cartão da Pergunta -->
+            <div class="question-card rounded-3xl p-8 mb-6 fade-in">
+                <h3 id="questionText" class="text-2xl font-bold text-green-800 mb-6 leading-relaxed"></h3>
+                <div id="optionsContainer" class="space-y-4"></div>
+            </div>
+
+            <!-- Retorno -->
+            <div id="feedback" class="text-center hidden">
+                <div class="flex items-center justify-center space-x-4 mb-4">
+                    <div id="feedbackContent" class="inline-block p-6 rounded-2xl text-2xl font-bold shadow-lg"></div>
+                    <!-- Animação para respostas erradas -->
+                    <img id="wrongAnswerGif" src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExYmxvaDB3b3RzNnVmamc1bm5saDBwNmtveG0wYjYxa3U0bG9qeTFpMiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Ty9Sg8oHghPWg/giphy.gif" 
+                         alt="Try again animation" class="w-20 h-20 rounded-full hidden bounce">
+                </div>
+            </div>
+
+            <!-- Botões de navegação -->
+            <div id="navigationButtons" class="flex justify-between items-center mt-6 hidden">
+                <button id="backBtn" onclick="goToPreviousQuestion()" 
+                        class="bg-gray-400 text-white font-bold py-3 px-6 rounded-xl text-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed" 
+                        disabled>
+                    ⏮️ Voltar
+                </button>
+                <button id="nextBtn" onclick="goToNextQuestion()" 
+                        class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-xl text-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed" 
+                        disabled>
+                    Próxima ⏭️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de pontuação final -->
+    <div id="finalScreen" class="min-h-screen flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-2xl w-full text-center fade-in">
+            <div class="celebrate mb-6">
+                <h2 class="text-4xl font-bold text-green-800 mb-4">🎉 Quiz Concluído! 🎉</h2>
+                <div class="text-6xl mb-4" id="finalEmoji">🌟</div>
+                <p class="text-2xl text-green-600 mb-2">Parabéns, <span id="finalPlayerName"></span>!</p>
+                <p class="text-3xl font-bold text-green-800 mb-6">Pontuação Final: <span id="finalScore"></span> pontos</p>
+                <div id="scoreMessage" class="text-lg text-green-600 mb-6"></div>
+            </div>
+            <div class="space-y-4">
+                <button onclick="showLeaderboard()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-green-800 font-bold py-4 rounded-xl text-lg transform transition hover:scale-105">
+                    🏆 Ver Classificação
+                </button>
+                <button onclick="restartQuiz()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-xl text-lg transform transition hover:scale-105">
+                    🔄 Jogar Novamente                
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Classificação -->
+    <div id="leaderboardScreen" class="min-h-screen p-4 hidden">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-2xl p-8 fade-in">
+                <h2 class="text-4xl font-bold text-green-800 text-center mb-8">🏆 Campeões do Cerrado 🏆</h2>
+                <div id="leaderboardList" class="space-y-4 mb-8"></div>
+                <div class="text-center space-y-4">
+                    <button onclick="restartQuiz()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 rounded-xl text-lg transform transition hover:scale-105 mr-4">
+                        🔄 Jogar Novamente
+                    </button>
+                    <button onclick="showWelcome()" class="bg-yellow-400 hover:bg-yellow-300 text-green-800 font-bold py-4 px-8 rounded-xl text-lg transform transition hover:scale-105">
+                        🏠 Página Inicial
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let currentQuestion = 0;
+        let score = 0;
+        let playerName = '';
+        let leaderboard = JSON.parse(localStorage.getItem('cerradoLeaderboard')) || [];
+        let userAnswers = []; // Track user's answers for each question
+        
+        // Elementos da onça
+        const jaguar = document.querySelector('.jaguar');
+        let isJumping = false;
+        let positionX = 50; // Posição inicial em porcentagem
+        let facingRight = true;
+
+        // Função para fazer a onça pular
+        function jaguarJump() {
+            if (isJumping) return;
+            
+            isJumping = true;
+            jaguar.style.transition = 'transform 0.3s';
+            jaguar.style.transform = 'translateY(-50px)';
+            
+            setTimeout(() => {
+                jaguar.style.transform = 'translateY(0)';
+                setTimeout(() => {
+                    isJumping = false;
+                }, 300);
+            }, 300);
+        }
+
+        // Função para fazer a onça andar
+        function moveJaguar(direction) {
+            if (direction === 'left') {
+                positionX = Math.max(10, positionX - 5);
+                jaguar.style.left = `${positionX}%`;
+                if (facingRight) {
+                    jaguar.style.transform = 'scaleX(1)';
+                    facingRight = false;
+                }
+            } else if (direction === 'right') {
+                positionX = Math.min(90, positionX + 5);
+                jaguar.style.left = `${positionX}%`;
+                if (!facingRight) {
+                    jaguar.style.transform = 'scaleX(-1)';
+                    facingRight = true;
+                }
+            }
+        }
+
+        // Criar nuvens dinamicamente
+        function createClouds() {
+            const sky = document.body;
+            for (let i = 0; i < 5; i++) {
+                const cloud = document.createElement("div");
+                cloud.className = "cloud";
+                cloud.style.width = `${Math.random() * 100 + 50}px`;
+                cloud.style.height = `${Math.random() * 50 + 30}px`;
+                cloud.style.top = `${Math.random() * 100 + 20}px`;
+                cloud.style.left = `${Math.random() * 100 - 100}px`;
+                cloud.style.animationDuration = `${Math.random() * 30 + 15}s`;
+                sky.appendChild(cloud);
+            }
+        }
+
+        // Quiz questions about the Brazilian Cerrado
+        const questions = [
+            {
+                question: "🌍 O Cerrado é a maior do mundo em qual categoria?",
+                options: ["Floresta tropical", "Savana tropical", "Deserto", "Cordilheira"],
+                correct: 1,
+                explanation: "O Cerrado é a maior savana tropical do mundo!"
+            },
+            {
+                question: "🇧🇷 Qual porcentagem do Brasil é coberta pelo Cerrado?",
+                options: ["10%", "22%", "32%", "36%"],
+                correct: 1,
+                explanation: "O Cerrado cobre cerca de 25% do território brasileiro!"
+            },
+            {
+                question: "🌳 Que tipo de árvore é comum no Cerrado?",
+                options: ["Pinheiros", "Carvalhos", "Árvores retorcidas e resistentes ao fogo", "Palmeiras"],
+                correct: 2,
+                explanation: "As árvores do Cerrado são retorcidas e resistentes ao fogo para sobreviver à seca!"
+            },
+            {
+                question: "🐆 Qual felino é encontrado no Cerrado?",
+                options: ["Leão", "Tigre", "Onça-pintada", "Leopardo"],
+                correct: 2,
+                explanation: "As onças-pintadas são os maiores felinos das Américas e vivem no Cerrado!"
+            },
+            {
+                question: "🌧️ Quantas estações principais o Cerrado possui?",
+                options: ["Duas: chuvosa e seca", "Três: chuvosa, seca e amena", "Quatro: primavera, verão, outono, inverno", "Uma: sempre quente"],
+                correct: 0,
+                explanation: "O Cerrado tem duas estações principais: a estação chuvosa e a estação seca!"
+            },
+            {
+                question: "🔥 Por que o fogo é importante no Cerrado?",
+                options: ["Destrói tudo", "Ajuda as plantas a crescer e se reproduzir", "Afugenta os animais", "Cria rios"],
+                correct: 1,
+                explanation: "Incêndios naturais ajudam as plantas do Cerrado a se reproduzirem e manterem o ecossistema!"
+            },
+            {
+                question: "🐜 Qual inseto constrói grandes montes no Cerrado?",
+                options: ["Formigas", "Cupins", "Besouros", "Gafanhotos"],
+                correct: 1,
+                explanation: "Os cupins constroem montes impressionantes que podem ter vários metros de altura!"
+            },
+            {
+                question: "🌺 Quantas espécies de plantas existem no Cerrado?",
+                options: ["Cerca de 1.000", "Cerca de 5.000", "Cerca de 12.000", "Cerca de 20.000"],
+                correct: 2,
+                explanation: "O Cerrado abriga cerca de 12.000 espécies de plantas - uma biodiversidade incrível!"
+            },
+            {
+                question: "🦜 Qual ave colorida é nativa do Cerrado?",
+                options: ["Pinguim", "Flamingo", "Arara-azul", "Avestruz"],
+                correct: 2,
+                explanation: "A bela Arara-azul é o maior papagaio do mundo e vive no Cerrado!"
+            },
+            {
+                question: "💧 O Cerrado é importante para quais recursos do Brasil?",
+                options: ["Montanhas", "Fontes de água", "Praias", "Neve"],
+                correct: 1,
+                explanation: "O Cerrado alimenta muitos dos principais rios e fontes de água do Brasil!"
+            },
+            {
+                question: "🌾 Qual é a principal ameaça ao Cerrado hoje?",
+                options: ["Muita chuva", "Erupções vulcânicas", "Expansão agrícola", "Era do gelo"],
+                correct: 2,
+                explanation: "A expansão agrícola é a maior ameaça ao ecossistema do Cerrado!"
+            },
+            {
+                question: "🐺 Qual espécie de canídeo vive no Cerrado?",
+                options: ["Raposa-do-ártico", "Lobo-guará", "Lobo-cinzento", "Cão doméstico"],
+                correct: 1,
+                explanation: "O lobo-guará é o maior canídeo da América do Sul e vive no Cerrado!"
+            },
+            {
+                question: "🌡️ Qual é a temperatura média no Cerrado?",
+                options: ["10-15°C", "20-25°C", "30-35°C", "40-45°C"],
+                correct: 1,
+                explanation: "O Cerrado possui clima quente com temperaturas médias entre 20 e 25°C!"
+            },
+            {
+                question: "🐍 Qual tipo de cobra é comum no Cerrado?",
+                options: ["Cobra-marinha", "Jiboia", "Cobra-do-gelo", "Cobra-voadora"],
+                correct: 1,
+                explanation: "As jiboias estão entre as muitas espécies de cobras encontradas no Cerrado!"
+            },
+            {
+                question: "🌱 As plantas do Cerrado têm raízes profundas porque:",
+                options: ["Gostam de cavar", "Para alcançar a água subterrânea", "Para se esconder dos animais", "Para sustentar galhos pesados"],
+                correct: 1,
+                explanation: "As raízes profundas ajudam as plantas a alcançar água durante a longa estação seca!"
+            },
+            {
+                question: "🦋 Quantas espécies de borboletas vivem no Cerrado?",
+                options: ["Cerca de 100", "Cerca de 500", "Cerca de 1.000", "Cerca de 3.000"],
+                correct: 2,
+                explanation: "O Cerrado abriga cerca de 1.000 espécies de borboletas!"
+            },
+            {
+                question: "🏞️ A paisagem do Cerrado é caracterizada por:",
+                options: ["Apenas florestas densas", "Campos com árvores espalhadas", "Deserto puro", "Tundra congelada"],
+                correct: 1,
+                explanation: "O Cerrado apresenta campos com árvores e arbustos espalhados!"
+            },
+            {
+                question: "🌍 O Cerrado está localizado em qual parte do Brasil?",
+                options: ["Norte", "Centro", "Sul", "Apenas no litoral leste"],
+                correct: 1,
+                explanation: "O Cerrado está localizado na região central do Brasil!"
+            },
+            {
+                question: "🐨 Qual animal NÃO é encontrado no Cerrado?",
+                options: ["Tamanduá-bandeira", "Tatu", "Coala", "Capivara"],
+                correct: 2,
+                explanation: "Os coalas vivem na Austrália, não no Cerrado brasileiro!"
+            },
+            {
+                question: "🌿 Por que o Cerrado é chamado de 'hotspot de biodiversidade'?",
+                options: ["Porque é muito quente", "Porque tem muitas espécies únicas", "Porque tem vulcões", "Porque é sempre ensolarado"],
+                correct: 1,
+                explanation: "O Cerrado tem uma biodiversidade incrível com muitas espécies únicas!"
+            }
+        ];
+
+        function showRegistration() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('registrationScreen').classList.remove('hidden');
+        }
+
+        function startQuiz() {
+            const nameInput = document.getElementById('playerName');
+            if (nameInput.value.trim() === '') {
+                alert('Por favor, digite seu nome completo!');
+                return;
+            }
+            
+            playerName = nameInput.value.trim();
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = new Array(questions.length).fill(null); // Initialize answers array
+            
+            document.getElementById('registrationScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            
+            // Mostrar a onça
+            document.querySelector('.jaguar-container').style.display = 'block';
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            
+            document.getElementById('currentQ').textContent = currentQuestion + 1;
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('progressBar').style.width = ((currentQuestion + 1) / 20 * 100) + '%';
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            // Create option buttons
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn w-full p-4 rounded-xl text-left font-semibold text-gray-800 border-2 border-gray-200';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index);
+                button.id = `option-${index}`;
+                optionsContainer.appendChild(button);
+            });
+            
+            // Show navigation buttons
+            document.getElementById('navigationButtons').classList.remove('hidden');
+            
+            // Update navigation button states
+            updateNavigationButtons();
+            
+            // Restore previous answer if exists
+            const previousAnswer = userAnswers[currentQuestion];
+            if (previousAnswer !== null) {
+                restorePreviousAnswer(previousAnswer);
+            } else {
+                // Hide feedback if no previous answer
+                document.getElementById('feedback').classList.add('hidden');
+                document.getElementById('wrongAnswerGif').classList.add('hidden');
+            }
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = questions[currentQuestion];
+            const options = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+            const feedbackContent = document.getElementById('feedbackContent');
+            const wrongAnswerGif = document.getElementById('wrongAnswerGif');
+            
+            // Store the user's answer
+            userAnswers[currentQuestion] = selectedIndex;
+            
+            // Disable all buttons
+            options.forEach(btn => btn.disabled = true);
+            
+            // Show correct/incorrect styling
+            options[question.correct].classList.add('correct');
+            if (selectedIndex !== question.correct) {
+                options[selectedIndex].classList.add('incorrect');
+            }
+            
+            // Show feedback with Portuguese text
+            if (selectedIndex === question.correct) {
+                if (userAnswers[currentQuestion] === selectedIndex && !hasAnsweredCorrectly(currentQuestion)) {
+                    score += 10; // Only add points if this is the first correct answer for this question
+                    // Animação da onça para resposta correta
+                    jaguarJump();
+                }
+                feedbackContent.textContent = '🎉 Correto! +10 pontos';
+                feedbackContent.className = 'inline-block p-6 rounded-2xl text-2xl font-bold shadow-lg bg-green-500 text-white celebrate';
+                wrongAnswerGif.classList.add('hidden'); // Hide animation for correct answers
+            } else {
+                feedbackContent.textContent = '❌ Resposta incorreta! ' + question.explanation;
+                feedbackContent.className = 'inline-block p-6 rounded-2xl text-2xl font-bold shadow-lg bg-red-500 text-white';
+                wrongAnswerGif.classList.remove('hidden'); // Show animation for wrong answers
+                // Animação da onça para resposta errada
+                moveJaguar(Math.random() > 0.5 ? 'left' : 'right');
+            }
+            
+            feedback.classList.remove('hidden');
+            
+            // Enable Next button after selection
+            updateNavigationButtons();
+        }
+
+        // Helper function to check if user has answered correctly before
+        function hasAnsweredCorrectly(questionIndex) {
+            // This is a simple implementation - in a more complex system, 
+            // you might want to track this separately
+            return false; // For now, always allow points on first correct answer
+        }
+
+        // Function to restore previous answer styling
+        function restorePreviousAnswer(selectedIndex) {
+            const question = questions[currentQuestion];
+            const options = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+            const feedbackContent = document.getElementById('feedbackContent');
+            const wrongAnswerGif = document.getElementById('wrongAnswerGif');
+            
+            // Disable all buttons
+            options.forEach(btn => btn.disabled = true);
+            
+            // Show correct/incorrect styling
+            options[question.correct].classList.add('correct');
+            if (selectedIndex !== question.correct) {
+                options[selectedIndex].classList.add('incorrect');
+            }
+            
+            // Show feedback
+            if (selectedIndex === question.correct) {
+                feedbackContent.textContent = '🎉 Correto! +10 pontos';
+                feedbackContent.className = 'inline-block p-6 rounded-2xl text-2xl font-bold shadow-lg bg-green-500 text-white celebrate';
+                wrongAnswerGif.classList.add('hidden');
+            } else {
+                feedbackContent.textContent = '❌ Resposta incorreta! ' + question.explanation;
+                feedbackContent.className = 'inline-block p-6 rounded-2xl text-2xl font-bold shadow-lg bg-red-500 text-white';
+                wrongAnswerGif.classList.remove('hidden');
+            }
+            
+            feedback.classList.remove('hidden');
+        }
+
+        // Function to update navigation button states
+        function updateNavigationButtons() {
+            const backBtn = document.getElementById('backBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Back button: disabled on first question
+            backBtn.disabled = currentQuestion === 0;
+            
+            // Next button: enabled only after answering
+            const hasAnswered = userAnswers[currentQuestion] !== null;
+            nextBtn.disabled = !hasAnswered;
+            
+            // Update Next button text for last question
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.textContent = 'Finalizar 🏁';
+            } else {
+                nextBtn.textContent = 'Próxima ⏭️';
+            }
+        }
+
+        // Function to go to previous question
+        function goToPreviousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        // Function to go to next question
+        function goToNextQuestion() {
+            if (userAnswers[currentQuestion] !== null) {
+                if (currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    showQuestion();
+                } else {
+                    showFinalScore();
+                }
+            }
+        }
+
+        function showFinalScore() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('finalScreen').classList.remove('hidden');
+            
+            // Esconder a onça
+            document.querySelector('.jaguar-container').style.display = 'none';
+            
+            document.getElementById('finalPlayerName').textContent = playerName;
+            document.getElementById('finalScore').textContent = score;
+            
+            // Add to leaderboard
+            leaderboard.push({ name: playerName, score: score, date: new Date().toLocaleDateString() });
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 10); // Keep top 10
+            localStorage.setItem('cerradoLeaderboard', JSON.stringify(leaderboard));
+            
+            // Show appropriate message and emoji
+            const finalEmoji = document.getElementById('finalEmoji');
+            const scoreMessage = document.getElementById('scoreMessage');
+            
+            if (score >= 180) {
+                finalEmoji.textContent = '🏆';
+                scoreMessage.textContent = 'Incrível! Você é um expert no Cerrado!';
+            } else if (score >= 140) {
+                finalEmoji.textContent = '🌟';
+                scoreMessage.textContent = 'Excelente trabalho! Você conhece bem o Cerrado!';
+            } else if (score >= 100) {
+                finalEmoji.textContent = '👍';
+                scoreMessage.textContent = 'Bom trabalho! Continue aprendendo sobre o Cerrado!';
+            } else {
+                finalEmoji.textContent = '🌱';
+                scoreMessage.textContent = 'Ótimo começo! Tente novamente para aprender mais!';
+            }
+        }
+
+        function showLeaderboard() {
+            document.getElementById('finalScreen').classList.add('hidden');
+            document.getElementById('leaderboardScreen').classList.remove('hidden');
+            
+            const leaderboardList = document.getElementById('leaderboardList');
+            leaderboardList.innerHTML = '';
+            
+            if (leaderboard.length === 0) {
+                leaderboardList.innerHTML = '<p class="text-center text-gray-500 text-lg">Nenhuma pontuação ainda! Seja o primeiro a jogar!</p>';
+                return;
+            }
+            
+            leaderboard.forEach((entry, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between p-4 bg-gradient-to-r from-green-100 to-green-50 rounded-xl border-2 border-green-200';
+                
+                let medal = '';
+                if (index === 0) medal = '🥇';
+                else if (index === 1) medal = '🥈';
+                else if (index === 2) medal = '🥉';
+                else medal = `#${index + 1}`;
+                
+                div.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <span class="text-2xl font-bold text-green-800">${medal}</span>
+                        <span class="text-lg font-semibold text-green-700">${entry.name}</span>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xl font-bold text-green-800">${entry.score} pontos</div>
+                        <div class="text-sm text-green-600">${entry.date}</div>
+                    </div>
+                `;
+                
+                leaderboardList.appendChild(div);
+            });
+        }
+
+        function restartQuiz() {
+            document.getElementById('finalScreen').classList.add('hidden');
+            document.getElementById('leaderboardScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('registrationScreen').classList.remove('hidden');
+            document.getElementById('playerName').value = '';
+            
+            // Reset game state
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = [];
+        }
+
+        function showWelcome() {
+            document.getElementById('leaderboardScreen').classList.add('hidden');
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+        }
+
+        // Iniciar animação
+        window.onload = function() {
+            createClouds();
+            // Esconder a onça inicialmente
+            document.querySelector('.jaguar-container').style.display = 'none';
+        };
+
+        // Controles do teclado para a onça
+        document.addEventListener('keydown', (event) => {
+            if (document.getElementById('quizScreen').classList.contains('hidden')) return;
+            
+            if (event.key === 'ArrowLeft') {
+                moveJaguar('left');
+            } else if (event.key === 'ArrowRight') {
+                moveJaguar('right');
+            } else if (event.key === 'ArrowUp') {
+                jaguarJump();
+            }
+        });
+    </script>
+</body>
+</html>
